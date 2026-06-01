@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Affiliate Content Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #222222;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f0;
+    --muted: #888;
+    --accent: #7c5cfc;
+    --accent2: #a78bfa;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --pink: #ec4899;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    padding: 1.25rem 2rem;
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  header h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+
+  header span {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 2px 10px;
+    border-radius: 20px;
+    margin-left: auto;
+  }
+
+  .main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 1.5rem;
+    background: var(--surface);
+    padding: 5px;
+    border-radius: var(--radius-sm);
+    width: fit-content;
+  }
+
+  .tab-btn {
+    padding: 7px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .tab-btn.active {
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .drop-zone {
+    border: 1.5px dashed var(--border2);
+    border-radius: var(--radius);
+    padding: 2.5rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    margin-bottom: 0.5rem;
+  }
+
+  .drop-zone:hover { border-color: var(--accent); background: rgba(124,92,252,0.05); }
+
+  .drop-zone .icon { font-size: 2rem; margin-bottom: 8px; }
+  .drop-zone p { font-size: 14px; color: var(--muted); margin: 4px 0; }
+  .drop-zone small { font-size: 12px; color: #555; }
+
+  #previewImg {
+    max-height: 180px;
+    max-width: 100%;
+    border-radius: var(--radius-sm);
+    display: none;
+    margin: 0 auto;
+  }
+
+  label.field-label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  input[type="text"], input[type="url"], textarea, select {
+    width: 100%;
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    appearance: none;
+  }
+
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  textarea { resize: vertical; line-height: 1.6; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 1rem 0; }
+
+  @media (max-width: 540px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-bottom: 1.5rem;
+  }
+
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { transform: scale(0.99); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .loading-area {
+    display: none;
+    text-align: center;
+    padding: 3rem 0;
+  }
+
+  .spinner {
+    width: 32px; height: 32px;
+    border: 2.5px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin: 0 auto 12px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-area p { font-size: 14px; color: var(--muted); }
+
+  .results { display: none; }
+
+  .result-section {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .result-header-left { display: flex; align-items: center; gap: 8px; }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  .badge-caption { background: rgba(16,185,129,0.15); color: var(--green); }
+  .badge-img { background: rgba(124,92,252,0.15); color: var(--accent2); }
+  .badge-video { background: rgba(245,158,11,0.15); color: var(--amber); }
+  .badge-hook { background: rgba(236,72,153,0.15); color: var(--pink); }
+  .badge-tag { background: rgba(255,255,255,0.06); color: var(--muted); }
+
+  .result-title { font-size: 14px; font-weight: 600; }
+  .result-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .result-body {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    font-size: 13px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    color: #ccc;
+  }
+
+  .copy-btn {
+    font-size: 12px;
+    padding: 5px 12px;
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    color: var(--muted);
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: color 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .copy-btn:hover { color: var(--text); border-color: var(--border2); }
+  .copy-btn.copied { color: var(--green); border-color: rgba(16,185,129,0.3); }
+
+  .action-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 1.25rem;
+  }
+
+  .btn-sec {
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: border-color 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .btn-sec:hover { border-color: var(--accent); color: var(--accent2); }
+
+  .tip-box {
+    background: rgba(124,92,252,0.08);
+    border: 0.5px solid rgba(124,92,252,0.2);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--accent2);
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">✦</div>
+  <h1>Affiliate Content Studio</h1>
+  <span>Powered by Claude AI</span>
+</header>
+
+<div class="main">
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-img" onclick="switchTab('img')">
+      📷 Upload Gambar
+    </button>
+    <button class="tab-btn" id="tab-link" onclick="switchTab('link')">
+      🔗 Link Produk
+    </button>
+  </div>
+
+  <div class="card" id="panel-img">
+    <label class="field-label">Foto produk</label>
+    <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()" ondragover="event.preventDefault()" ondrop="handleDrop(event)">
+      <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFile(this.files[0])">
+      <div id="dropContent">
+        <div class="icon">🖼️</div>
+        <p>Klik atau drag foto produk ke sini</p>
+        <small>JPG, PNG, WEBP — maks 5MB</small>
+      </div>
+      <img id="previewImg" alt="Preview produk">
+    </div>
+    <p id="imgName" style="font-size:12px; color:var(--muted); text-align:center; margin-top:4px;"></p>
+  </div>
+
+  <div class="card" id="panel-link" style="display:none;">
+    <label class="field-label">Link produk</label>
+    <input type="url" id="linkInput" placeholder="https://shopee.co.id/... atau tokopedia.com/...">
+    <div style="margin-top:1rem;">
+      <label class="field-label">Nama & deskripsi produk</label>
+      <textarea id="productDesc" rows="3" placeholder="Salin nama, harga, warna, bahan, keunggulan dari halaman produk..."></textarea>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <label class="field-label">Platform</label>
+      <select id="platform">
+        <option value="Instagram Reels dan Feed">Instagram Reels/Feed</option>
+        <option value="TikTok">TikTok</option>
+        <option value="Instagram dan TikTok">Instagram + TikTok</option>
+      </select>
+    </div>
+    <div>
+      <label class="field-label">Gaya konten</label>
+      <select id="style">
+        <option value="aesthetic dan lifestyle">Aesthetic / Lifestyle</option>
+        <option value="viral dan entertaining">Viral / Entertaining</option>
+        <option value="review jujur">Review Jujur</option>
+        <option value="unboxing dan GRWM">Unboxing / GRWM</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="btn-primary" id="genBtn" onclick="generate()">
+    ✦ Analisis & Generate Semua Konten
+  </button>
+
+  <div class="loading-area" id="loadingArea">
+    <div class="spinner"></div>
+    <p id="loadingMsg">Menganalisis produk...</p>
+  </div>
+
+  <div class="results" id="results">
+
+    <div class="result-section">
+      <div class="result-header">
+        <div class="result-header-left">
+          <span class="badge badge-caption">Caption</span>
+          <div>
+            <div class="result-title">Caption IG/TikTok</div>
+            <div class="result-sub">Siap pakai, tinggal copy-paste</div>
+          </div>
+        </div>
+        <button class="copy-btn" onclick="copyText('txt-caption', this)">Salin</button>
+      </div>
+      <div class="result-body" id="txt-caption"></div>
+    </div>
+
+    <div class="result-section">
+      <div class="result-header">
+        <div class="result-header-left">
+          <span class="badge badge-hook">Hook</span>
+          <div>
+            <div class="result-title">3 Hook pembuka video</div>
+            <div class="result-sub">Kalimat pertama yang bikin orang berhenti scroll</div>
+          </div>
+        </div>
+        <button class="copy-btn" onclick="copyText('txt-hook', this)">Salin</button>
+      </div>
+      <div class="result-body" id="txt-hook"></div>
+    </div>
+
+    <div class="result-section">
+      <div class="result-header">
+        <div class="result-header-left">
+          <span class="badge badge-img">Image Prompt</span>
+          <div>
+            <div class="result-title">Prompt untuk AI image generator</div>
+            <div class="result-sub">Midjourney · Stable Diffusion · Ideogram · Flux</div>
+          </div>
+        </div>
+        <button class="copy-btn" onclick="copyText('txt-imgprompt', this)">Salin</button>
+      </div>
+      <div class="result-body" id="txt-imgprompt"></div>
+      <div class="tip-box">💡 Paste prompt ini langsung ke Midjourney atau Ideogram.ai untuk foto produk estetik</div>
+    </div>
+
+    <div class="result-section">
+      <div class="result-header">
+        <div class="result-header-left">
+          <span class="badge badge-video">Video Prompt</span>
+          <div>
+            <div class="result-title">Prompt untuk AI image-to-video</div>
+            <div class="result-sub">Kling · Runway · Pika · Hailuo · Vidu</div>
+          </div>
+        </div>
+        <button class="copy-btn" onclick="copyText('txt-vidprompt', this)">Salin</button>
+      </div>
+      <div class="result-body" id="txt-vidprompt"></div>
+      <div class="tip-box">💡 Upload foto produk ke Kling AI atau Runway, lalu paste prompt ini untuk video otomatis</div>
+    </div>
+
+    <div class="result-section">
+      <div class="result-header">
+        <div class="result-header-left">
+          <span class="badge badge-tag">Hashtag</span>
+          <div>
+            <div class="result-title">Hashtag optimal</div>
+            <div class="result-sub">Campuran hashtag besar + niche</div>
+          </div>
+        </div>
+        <button class="copy-btn" onclick="copyText('txt-hashtag', this)">Salin</button>
+      </div>
+      <div class="result-body" id="txt-hashtag"></div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-sec" onclick="regenAll()">🔄 Variasi baru (semua)</button>
+      <button class="btn-sec" onclick="regenOne('imgprompt', 'Buat satu image prompt baru yang berbeda gaya/mood, balas hanya teks prompt saja.')">🖼 Variasi image prompt</button>
+      <button class="btn-sec" onclick="regenOne('vidprompt', 'Buat satu video prompt baru dengan gerakan kamera berbeda, balas hanya teks prompt saja.')">▶ Variasi video prompt</button>
+      <button class="btn-sec" onclick="regenOne('caption', 'Buat caption IG/TikTok baru dengan angle yang berbeda, balas hanya teks caption saja.')">✏️ Variasi caption</button>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  const API_ENDPOINT = '/api/generate';
+
+  let currentTab = 'img';
+  let imageBase64 = null;
+  let imageMediaType = null;
+  let lastProductContext = '';
+  let lastPlatform = '';
+  let lastStyle = '';
+
+  function switchTab(t) {
+    currentTab = t;
+    document.getElementById('panel-img').style.display = t === 'img' ? 'block' : 'none';
+    document.getElementById('panel-link').style.display = t === 'link' ? 'block' : 'none';
+    document.getElementById('tab-img').className = 'tab-btn' + (t === 'img' ? ' active' : '');
+    document.getElementById('tab-link').className = 'tab-btn' + (t === 'link' ? ' active' : '');
+  }
+
+  function handleDrop(e) {
+    e.preventDefault();
+    const f = e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  }
+
+  function handleFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const src = e.target.result;
+      imageBase64 = src.split(',')[1];
+      imageMediaType = file.type;
+      const img = document.getElementById('previewImg');
+      img.src = src;
+      img.style.display = 'block';
+      document.getElementById('dropContent').style.display = 'none';
+      document.getElementById('imgName').textContent = file.name + ' (' + (file.size / 1024).toFixed(0) + ' KB)';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function buildSystem() {
+    return `Kamu adalah creative director konten afiliasi Indonesia yang ahli untuk platform ${lastPlatform} dengan gaya konten ${lastStyle}.
+
+Kamu menghasilkan:
+1. Caption viral bahasa Indonesia yang convert tinggi
+2. Hook video super menarik yang bikin orang stop scroll
+3. Prompt image generator (Midjourney/SD/Ideogram) dalam bahasa Inggris yang sangat detail
+4. Prompt image-to-video (Kling/Runway/Pika) dalam bahasa Inggris yang mendeskripsikan gerakan natural
+
+Output HARUS berupa JSON valid dengan key persis: caption, hooks, image_prompt, video_prompt, hashtags.
+Jangan tambahkan markdown, kode block, atau teks apapun di luar JSON.`;
+  }
+
+  function buildUserMsg(extra) {
+    const base = lastProductContext + (extra || '') + `
+
+Hasilkan dalam format JSON:
+{
+  "caption": "caption 100-150 kata, hook kuat + masalah → solusi → produk + CTA afiliasi, dengan emoji natural",
+  "hooks": "3 hook pembuka video, numbered 1-3, masing-masing 1-2 kalimat, langsung to the point dan provocative",
+  "image_prompt": "hyper-detailed Midjourney/Flux prompt in English: product name, visual style, lighting (e.g. soft natural light, golden hour), composition, background, mood, camera (e.g. 85mm f/1.4), quality tags like --ar 9:16 --style raw",
+  "video_prompt": "Kling/Runway image-to-video prompt in English: describe smooth cinematic camera movement (e.g. slow push-in, orbit around product), subject interaction, lighting change, atmosphere, duration hint (3-5 sec), cinematic style",
+  "hashtags": "15 hashtag relevan dalam satu baris, campuran besar (#aesthetic #ootd) dan niche spesifik produk"
+}`;
+    return base;
+  }
+
+  async function generate() {
+    lastPlatform = document.getElementById('platform').value;
+    lastStyle = document.getElementById('style').value;
+
+    if (currentTab === 'img' && !imageBase64) {
+      alert('Upload foto produk dulu ya!'); return;
+    }
+    if (currentTab === 'link') {
+      const link = document.getElementById('linkInput').value.trim();
+      const desc = document.getElementById('productDesc').value.trim();
+      if (!link && !desc) { alert('Isi link atau deskripsi produk dulu!'); return; }
+      lastProductContext = (link ? 'Link produk: ' + link + '\n' : '') + (desc ? 'Deskripsi produk: ' + desc + '\n' : '');
+    } else {
+      lastProductContext = 'Analisis produk dari gambar yang diberikan.\n';
+    }
+
+    showLoading('Menganalisis produk...');
+
+    const messages = currentTab === 'img' && imageBase64
+      ? [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: imageMediaType, data: imageBase64 } },
+          { type: 'text', text: buildUserMsg() }
+        ]}]
+      : [{ role: 'user', content: buildUserMsg() }];
+
+    const parsed = await callAPI(buildSystem(), messages);
+    if (parsed) renderResults(parsed);
+    hideLoading();
+  }
+
+  async function regenAll() {
+    showLoading('Membuat variasi baru...');
+    const messages = [{ role: 'user', content: buildUserMsg('\nBuat variasi yang benar-benar berbeda dari sebelumnya — angle baru, pendekatan berbeda.\n') }];
+    const parsed = await callAPI(buildSystem(), messages);
+    if (parsed) renderResults(parsed);
+    hideLoading();
+  }
+
+  async function regenOne(field, instruction) {
+    const el = document.getElementById('txt-' + field);
+    el.style.opacity = '0.4';
+    const messages = [{ role: 'user', content: lastProductContext + '\nKonteks platform: ' + lastPlatform + ', gaya: ' + lastStyle + '\n\n' + instruction }];
+    try {
+      const res = await fetch(API_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages })
+      });
+      const data = await res.json();
+      const text = data.content.map(i => i.text || '').join('\n').trim();
+      el.textContent = text;
+    } catch(e) { el.textContent = 'Error, coba lagi.'; }
+    el.style.opacity = '1';
+  }
+
+  async function callAPI(system, messages) {
+    try {
+      const res = await fetch(API_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, system, messages })
+      });
+      const data = await res.json();
+      const raw = data.content.map(i => i.text || '').join('\n').trim();
+      const clean = raw.replace(/```json|```/g, '').trim();
+      return JSON.parse(clean);
+    } catch(e) {
+      alert('Gagal generate konten. Pastikan API key sudah diset di Vercel.');
+      return null;
+    }
+  }
+
+  function renderResults(p) {
+    document.getElementById('txt-caption').textContent = p.caption || '';
+    document.getElementById('txt-hook').textContent = p.hooks || '';
+    document.getElementById('txt-imgprompt').textContent = p.image_prompt || '';
+    document.getElementById('txt-vidprompt').textContent = p.video_prompt || '';
+    document.getElementById('txt-hashtag').textContent = p.hashtags || '';
+    document.getElementById('results').style.display = 'block';
+  }
+
+  function showLoading(msg) {
+    document.getElementById('genBtn').disabled = true;
+    document.getElementById('loadingArea').style.display = 'block';
+    document.getElementById('loadingMsg').textContent = msg;
+    document.getElementById('results').style.display = 'none';
+  }
+
+  function hideLoading() {
+    document.getElementById('loadingArea').style.display = 'none';
+    document.getElementById('genBtn').disabled = false;
+  }
+
+  function copyText(id, btn) {
+    const text = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✓ Tersalin!';
+      btn.className = 'copy-btn copied';
+      setTimeout(() => { btn.textContent = 'Salin'; btn.className = 'copy-btn'; }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
